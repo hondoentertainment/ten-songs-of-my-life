@@ -238,7 +238,7 @@ export const chapters: Chapter[] = [
     title: "Still becoming",
     story:
       "Not a finale—just the latest chapter. These songs hold gratitude for the past and appetite for whatever comes next.",
-    seed: pin("Saturn", "SZA", "#eab308", 0, { year: 2022 }),
+    seed: pin("Saturn", "SZA", "#eab308", 0, { year: 2024 }),
     pins: [
       pin("Kill Bill", "SZA", "#eab308", 1),
       pin("Snooze", "SZA", "#eab308", 2),

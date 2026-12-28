@@ -23,7 +23,11 @@ For each chapter, set:
 - `moodTags` — keywords used by the enrich script
 - optional `spotifyPlaylistUrl` / `appleMusicPlaylistUrl` for “Play this board”
 
-Placeholder album art is generated as SVG until you run enrich (or paste real `imageUrl` values).
+## Covers and previews
+
+Each board looks up its songs in Apple's public iTunes Search API, which needs no key. A match adds the album cover, a short preview and a direct Apple Music link. A result counts only when both title and artist match, so a song with no match keeps its drawn cover. Results are cached for 30 days.
+
+Anything set by hand in `chapters.ts`, or merged in from enrich below, wins over the lookup.
 
 ## Enrich pins (album art + listen links)
 
@@ -47,11 +51,24 @@ Spotify playlist URLs are written into the enriched JSON. Apple Music playlist c
 
 > Note: Spotify’s `/v1/recommendations` endpoint is unavailable for new apps. Enrich expands boards via catalog search, artist top tracks, and your curated pins instead.
 
+## Checks
+
+```bash
+npm run lint
+npm run typecheck
+npm test                          # songs, matching, addresses
+npm run build
+npx playwright install chromium
+npm run test:e2e                  # the built site, with the song lookup stood in for
+```
+
+Set `CHROMIUM_PATH` to use a Chromium you already have.
+
 ## Deploy (Vercel)
 
 1. Push this repo to GitHub.
 2. Import the project in Vercel.
-3. Set `NEXT_PUBLIC_SITE_URL` to your production URL (for OG tags).
+3. Set `NEXT_PUBLIC_SITE_URL` if you use your own domain. Without it, the Vercel production address is used.
 4. Deploy. Enrich credentials are **not** required on Vercel unless you later add server routes that call the APIs.
 
 ## Project map

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { PinHeight, TrackPin } from "@/data/chapters";
+import { useTrackMedia } from "@/lib/use-track-media";
 import {
   appleEmbedUrl,
   appleMusicTrackUrl,
@@ -13,6 +14,9 @@ import {
 
 type SongPinProps = {
   pin: TrackPin;
+  /** The board this pin is on and its place there, used to look up its cover. */
+  board: string;
+  index: number;
   href?: string;
   caption?: string;
   subcaption?: string;
@@ -28,7 +32,9 @@ const heightClass: Record<PinHeight, string> = {
 };
 
 export function SongPin({
-  pin,
+  pin: source,
+  board,
+  index,
   href,
   caption,
   subcaption,
@@ -36,9 +42,17 @@ export function SongPin({
   featured = false,
   showListen = true,
 }: SongPinProps) {
+  const media = useTrackMedia(board, index);
+  // Anything set by hand in chapters.ts wins over the lookup.
+  const pin: TrackPin = {
+    ...source,
+    imageUrl: source.imageUrl?.startsWith("data:") ? (media?.artworkUrl ?? source.imageUrl) : source.imageUrl,
+    appleMusicUrl: source.appleMusicUrl ?? media?.appleMusicUrl,
+  };
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -47,6 +61,19 @@ export function SongPin({
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Tab") return;
+      // Keep Tab inside the open pin.
+      const items = dialogRef.current?.querySelectorAll<HTMLElement>("a[href], button, audio, iframe");
+      if (!items?.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
 
     document.addEventListener("keydown", onKeyDown);
@@ -69,7 +96,7 @@ export function SongPin({
   const spotifyEmbed = spotifyEmbedUrl(pin);
   const appleEmbed = appleEmbedUrl(pin);
 
-  const media = (
+  const cover = (
     <div
       className={`relative w-full overflow-hidden rounded-sm bg-ink-soft shadow-pin transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lift ${heightClass[height]} ${featured ? "ring-1 ring-amber-soft/40" : ""}`}
     >
@@ -110,7 +137,7 @@ export function SongPin({
         className="masonry-item group block animate-pin-in focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-soft"
         style={{ animationDelay: `${delayMs}ms` }}
       >
-        {media}
+        {cover}
       </Link>
     );
   }
@@ -124,11 +151,12 @@ export function SongPin({
         className="masonry-item group block w-full text-left animate-pin-in focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-soft"
         style={{ animationDelay: `${delayMs}ms` }}
       >
-        {media}
+        {cover}
       </button>
 
       {open && (
         <div
+          ref={dialogRef}
           className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/75 p-4 backdrop-blur-sm sm:items-center"
           role="dialog"
           aria-modal="true"
@@ -187,6 +215,12 @@ export function SongPin({
                   {pin.year ? ` · ${pin.year}` : ""}
                 </p>
               </div>
+              {media?.previewUrl && !spotifyEmbed && !appleEmbed && (
+                <div>
+                  <audio controls preload="none" src={media.previewUrl} className="w-full" aria-label={`Preview of ${pin.title}`} />
+                  <p className="mt-1 text-xs text-paper/50">Preview provided courtesy of iTunes</p>
+                </div>
+              )}
               {showListen && (
                 <div className="flex flex-wrap gap-2">
                   <a
