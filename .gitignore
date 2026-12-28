@@ -42,3 +42,7 @@ src/data/chapters.enriched.json
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# playwright
+/test-results/
+/playwright-report/

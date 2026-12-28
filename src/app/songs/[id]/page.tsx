@@ -93,6 +93,8 @@ export default async function ChapterPage({ params }: PageProps) {
             <SongPin
               key={`${pin.title}-${pin.artist}-${index}`}
               pin={pin}
+              board={chapter.id}
+              index={index}
               delayMs={60 + index * 40}
               featured={index === 0}
             />

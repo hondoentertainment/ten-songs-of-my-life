@@ -67,6 +67,8 @@ export default function HomePage() {
             <SongPin
               key={chapter.id}
               pin={chapter.seed}
+              board="seeds"
+              index={index}
               href={`/songs/${chapter.id}`}
               caption={`${chapter.number}. ${chapter.stage}`}
               subcaption={chapter.mood}
