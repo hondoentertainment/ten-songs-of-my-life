@@ -64,16 +64,42 @@ export function pickMatch(results: unknown, pin: Pick<TrackPin, "title" | "artis
 
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
 
-export async function findTrackMedia(pin: TrackPin, fetcher: typeof fetch = fetch): Promise<TrackMedia | null> {
-  const query = new URLSearchParams({ term: `${pin.title} ${pin.artist}`, media: "music", entity: "song", country: "US", limit: "10" });
+/** Null when Apple can't be reached or turns the request away. */
+async function search(term: string, limit: number, fetcher: typeof fetch): Promise<unknown> {
+  const query = new URLSearchParams({ term, media: "music", entity: "song", country: "US", limit: String(limit) });
   try {
     const response = await fetcher(`https://itunes.apple.com/search?${query}`, {
       next: { revalidate: THIRTY_DAYS },
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) return null;
-    return pickMatch(((await response.json()) as { results?: unknown }).results, pin);
+    return ((await response.json()) as { results?: unknown }).results;
   } catch {
     return null;
   }
+}
+
+export async function findTrackMedia(
+  pin: Pick<TrackPin, "title" | "artist">,
+  fetcher: typeof fetch = fetch,
+): Promise<TrackMedia | null> {
+  return pickMatch(await search(`${pin.title} ${pin.artist}`, 10, fetcher), pin);
+}
+
+export type SongChoice = { title: string; artist: string; artworkUrl?: string };
+
+/** Songs to choose from while someone types. Null means the search is unavailable, not that nothing matched. */
+export async function searchSongs(term: string, fetcher: typeof fetch = fetch): Promise<SongChoice[] | null> {
+  const results = await search(term, 12, fetcher);
+  if (!Array.isArray(results)) return null;
+  const seen = new Set<string>();
+  const songs: SongChoice[] = [];
+  for (const { trackName: title, artistName: artist, artworkUrl100 } of results as SearchResult[]) {
+    if (typeof title !== "string" || typeof artist !== "string") continue;
+    const key = `${normalize(title)}|${normalize(artist)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    songs.push({ title, artist, artworkUrl: appleUrl(artworkUrl100, /^is\d-ssl\.mzstatic\.com$/) });
+  }
+  return songs.slice(0, 6);
 }

@@ -51,6 +51,16 @@ Spotify playlist URLs are written into the enriched JSON. Apple Music playlist c
 
 > Note: Spotify’s `/v1/recommendations` endpoint is unavailable for new apps. Enrich expands boards via catalog search, artist top tracks, and your curated pins instead.
 
+## Make your own nine
+
+`/make` lets any visitor choose nine songs, one for each stage of life, and write a line about each. Songs can be searched through Apple's catalog or typed in.
+
+- The board saves in the visitor's own browser. There are no accounts and no database.
+- The share link carries the whole board after the `#` in the address (`/nine#…`), which browsers do not send to the server. A link is a snapshot, so later edits need a new one.
+- **Save as a picture** draws a poster with the titles. It leaves out album art.
+
+`src/lib/nine.ts` holds the format and its limits.
+
 ## Checks
 
 ```bash
