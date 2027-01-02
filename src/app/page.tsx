@@ -34,6 +34,12 @@ export default function HomePage() {
           >
             Enter the nine
           </a>
+          <Link
+            href="/make"
+            className="inline-flex items-center rounded-sm border border-amber-soft/50 px-5 py-2.5 text-sm font-semibold text-amber-soft transition hover:bg-amber-soft/10"
+          >
+            Make your own nine
+          </Link>
           <ShareButton
             title="9 Songs of My Life"
             text="A visual mood board of nine life-stage songs."

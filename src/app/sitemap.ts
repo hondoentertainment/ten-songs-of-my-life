@@ -16,6 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {
+      url: `${base}/make`,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     ...chapters.map((chapter) => ({
       url: `${base}/songs/${chapter.id}`,
       changeFrequency: "monthly" as const,
